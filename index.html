@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Beautiful Todo</title>
+
+<style>
+  body {
+    font-family: Arial;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+  }
+
+  .box {
+    width: 360px;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .input {
+    display: flex;
+    gap: 10px;
+  }
+
+  input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 2px solid #eee;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #764ba2;
+  }
+
+  .add-btn {
+    background: #764ba2;
+    color: white;
+    border: none;
+    padding: 12px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+  }
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f7f7f7;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+  }
+
+  .done {
+    text-decoration: line-through;
+    opacity: 0.5;
+  }
+
+  .actions button {
+    margin-left: 5px;
+    border: none;
+    padding: 6px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+
+  .edit-btn {
+    background: #ffd966;
+  }
+
+  .delete-btn {
+    background: #ff4d4d;
+    color: white;
+  }
+
+  .done-btn {
+    background: #ddd;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="box">
+  <h2>My Todo </h2>
+
+  <div class="input">
+    <input id="input" placeholder="Add a task...">
+    <button class="add-btn" onclick="addTodo()">Add</button>
+  </div>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+  let todos = JSON.parse(localStorage.getItem("todos")) || [];
+  let editIndex = null;
+
+  function save() {
+    localStorage.setItem("todos", JSON.stringify(todos));
+  }
+
+  function render() {
+    let list = document.getElementById("list");
+    list.innerHTML = "";
+
+    todos.forEach((t, i) => {
+      list.innerHTML += `
+        <li>
+          <span class="${t.done ? 'done' : ''}">
+            ${t.text}
+          </span>
+
+          <div class="actions">
+            <button class="done-btn" onclick="toggle(${i})">
+              ${t.done ? "Undo" : "Done"}
+            </button>
+
+            <button class="edit-btn" onclick="editTodo(${i})">
+              Edit
+            </button>
+
+            <button class="delete-btn" onclick="deleteTodo(${i})">
+              Delete
+            </button>
+          </div>
+        </li>
+      `;
+    });
+
+    save();
+  }
+
+  function addTodo() {
+    let input = document.getElementById("input");
+
+    if (!input.value.trim()) return;
+
+    if (editIndex !== null) {
+      todos[editIndex].text = input.value;
+      editIndex = null;
+    } else {
+      todos.push({ text: input.value, done: false });
+    }
+
+    input.value = "";
+    render();
+  }
+
+  function deleteTodo(i) {
+    todos.splice(i, 1);
+    render();
+  }
+
+  function editTodo(i) {
+    document.getElementById("input").value = todos[i].text;
+    editIndex = i;
+  }
+
+  function toggle(i) {
+    todos[i].done = !todos[i].done;
+    render();
+  }
+
+  render();
+</script>
+
+</body>
+</html>
